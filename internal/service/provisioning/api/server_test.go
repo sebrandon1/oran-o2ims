@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 
 	"github.com/google/uuid"
 	. "github.com/onsi/ginkgo/v2"
@@ -23,6 +24,7 @@ import (
 
 	provisioningv1alpha1 "github.com/openshift-kni/oran-o2ims/api/provisioning/v1alpha1"
 	"github.com/openshift-kni/oran-o2ims/internal/constants"
+	commonapi "github.com/openshift-kni/oran-o2ims/internal/service/common/api/generated"
 	"github.com/openshift-kni/oran-o2ims/internal/service/provisioning/api"
 	provisioningapi "github.com/openshift-kni/oran-o2ims/internal/service/provisioning/api/generated"
 )
@@ -923,6 +925,124 @@ var _ = Describe("ProvisioningServer", func() {
 
 			expectedLocation := fmt.Sprintf("%s/provisioningRequests/%s", constants.O2IMSProvisioningBaseURL, testUUID)
 			Expect(*deleted.Headers.Location).To(Equal(expectedLocation))
+		})
+	})
+
+	Describe("GetProvisioningRequests", func() {
+		var scheme *runtime.Scheme
+
+		newProvisioningRequest := func(name, uid, rawTemplateParameters string) *provisioningv1alpha1.ProvisioningRequest {
+			return &provisioningv1alpha1.ProvisioningRequest{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: name,
+					UID:  types.UID(uid),
+				},
+				Spec: provisioningv1alpha1.ProvisioningRequestSpec{
+					Name:               name,
+					Description:        "test description",
+					TemplateName:       "template",
+					TemplateVersion:    "v1.0.0",
+					TemplateParameters: runtime.RawExtension{Raw: []byte(rawTemplateParameters)},
+				},
+			}
+		}
+
+		newServer := func(objects ...client.Object) *api.ProvisioningServer {
+			return &api.ProvisioningServer{
+				HubClient: fake.NewClientBuilder().WithScheme(scheme).WithObjects(objects...).Build(),
+			}
+		}
+
+		expectSingleValidRequest := func(server *api.ProvisioningServer, name string) {
+			resp, err := server.GetProvisioningRequests(ctx, provisioningapi.GetProvisioningRequestsRequestObject{})
+			Expect(err).ToNot(HaveOccurred())
+			list, ok := resp.(provisioningapi.GetProvisioningRequests200JSONResponse)
+			Expect(ok).To(BeTrue())
+			Expect(list).To(HaveLen(1))
+			Expect(list[0].ProvisioningRequestData.ProvisioningRequestId.String()).To(Equal(name))
+		}
+
+		BeforeEach(func() {
+			scheme = runtime.NewScheme()
+			Expect(provisioningv1alpha1.AddToScheme(scheme)).To(Succeed())
+		})
+
+		It("skips an entry whose name is not a UUID", func() {
+			validName := uuid.New().String()
+			expectSingleValidRequest(newServer(
+				newProvisioningRequest(validName, uuid.New().String(), "{}"),
+				newProvisioningRequest("not-a-uuid", uuid.New().String(), "{}"),
+			), validName)
+		})
+
+		It("skips an entry whose UID is not a UUID", func() {
+			validName := uuid.New().String()
+			expectSingleValidRequest(newServer(
+				newProvisioningRequest(validName, uuid.New().String(), "{}"),
+				newProvisioningRequest(uuid.New().String(), "not-a-uuid", "{}"),
+			), validName)
+		})
+
+		It("skips an entry with malformed template parameters", func() {
+			validName := uuid.New().String()
+			valid := newProvisioningRequest(validName, uuid.New().String(), "{}")
+			malformed := newProvisioningRequest(uuid.New().String(), uuid.New().String(), "{not-json")
+			// The fake client cannot serialize an object with invalid raw JSON,
+			// so return the malformed entry from a List interceptor instead.
+			server := &api.ProvisioningServer{
+				HubClient: fake.NewClientBuilder().
+					WithScheme(scheme).
+					WithObjects(valid).
+					WithInterceptorFuncs(interceptor.Funcs{
+						List: func(_ context.Context, _ client.WithWatch, list client.ObjectList, _ ...client.ListOption) error {
+							provisioningRequests, ok := list.(*provisioningv1alpha1.ProvisioningRequestList)
+							Expect(ok).To(BeTrue())
+							provisioningRequests.Items = []provisioningv1alpha1.ProvisioningRequest{*valid, *malformed}
+							return nil
+						},
+					}).
+					Build(),
+			}
+			expectSingleValidRequest(server, validName)
+		})
+
+		It("returns 400 when the field options are invalid", func() {
+			invalidField := commonapi.Fields("noSuchField")
+			resp, err := newServer().GetProvisioningRequests(ctx, provisioningapi.GetProvisioningRequestsRequestObject{
+				Params: provisioningapi.GetProvisioningRequestsParams{Fields: &invalidField},
+			})
+			Expect(err).ToNot(HaveOccurred())
+			badRequest, ok := resp.(provisioningapi.GetProvisioningRequests400ApplicationProblemPlusJSONResponse)
+			Expect(ok).To(BeTrue())
+			Expect(badRequest.Status).To(Equal(http.StatusBadRequest))
+		})
+
+		It("returns an error when the hub client fails to list", func() {
+			server := &api.ProvisioningServer{
+				HubClient: fake.NewClientBuilder().
+					WithScheme(scheme).
+					WithInterceptorFuncs(interceptor.Funcs{
+						List: func(_ context.Context, _ client.WithWatch, _ client.ObjectList, _ ...client.ListOption) error {
+							return fmt.Errorf("injected list failure")
+						},
+					}).
+					Build(),
+			}
+
+			resp, err := server.GetProvisioningRequests(ctx, provisioningapi.GetProvisioningRequestsRequestObject{})
+			Expect(err).To(MatchError(ContainSubstring("failed to get ProvisioningRequests")))
+			Expect(resp).To(BeNil())
+		})
+
+		It("returns an empty list when every entry is malformed", func() {
+			resp, err := newServer(
+				newProvisioningRequest("not-a-uuid", uuid.New().String(), "{}"),
+				newProvisioningRequest(uuid.New().String(), "also-not-a-uuid", "{}"),
+			).GetProvisioningRequests(ctx, provisioningapi.GetProvisioningRequestsRequestObject{})
+			Expect(err).ToNot(HaveOccurred())
+			list, ok := resp.(provisioningapi.GetProvisioningRequests200JSONResponse)
+			Expect(ok).To(BeTrue())
+			Expect(list).To(BeEmpty())
 		})
 	})
 })
