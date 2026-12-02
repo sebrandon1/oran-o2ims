@@ -91,18 +91,25 @@ func (r *ProvisioningServer) GetProvisioningRequests(ctx context.Context, reques
 		return nil, fmt.Errorf("failed to get ProvisioningRequests: %w", err)
 	}
 	objects := make([]api.ProvisioningRequestInfo, 0, len(provisioningRequests.Items))
+	// Skip entries that cannot be converted instead of failing the whole
+	// collection. The webhook rejects malformed objects on create, but objects
+	// created before that validation existed, restored from a backup, or
+	// admitted while the webhook was unregistered can still be present.
 	for _, provisioningRequest := range provisioningRequests.Items {
-		// Convert the ProvisioningRequest's name to uuid
-		// TODO: Check name is a valid uuid in the validation webhook
 		provisioningRequestId, err := uuid.Parse(provisioningRequest.Name)
 		if err != nil {
-			return nil, fmt.Errorf("could not convert ProvisioningRequest name (%s) to uuid: %w",
-				provisioningRequest.Name, err)
+			slog.WarnContext(ctx, "Skipping ProvisioningRequest with malformed name",
+				slog.String("name", provisioningRequest.Name),
+				slog.Any("error", err))
+			continue
 		}
 
 		object, err := convertProvisioningRequestCRToApi(provisioningRequestId, provisioningRequest)
 		if err != nil {
-			return nil, err
+			slog.WarnContext(ctx, "Skipping ProvisioningRequest that could not be converted",
+				slog.String("name", provisioningRequest.Name),
+				slog.Any("error", err))
+			continue
 		}
 		objects = append(objects, object)
 	}
