@@ -92,6 +92,90 @@ Router handles external TLS. Our pods' TLS role is equivalent to any
 internal component-to-component connection, which the guidance explicitly
 maps to the API Server profile.
 
+## PQC Posture and Proof
+
+The key-exchange half of PQC readiness is **key exchange**, which is the urgent
+risk (harvest-now-decrypt-later). This operator inherits it from the cluster
+profile and does not hardcode curves.
+
+### What the operator does today
+
+- Named profiles (Old/Intermediate/Modern) in the vendored `openshift/api`
+  define `Groups: [X25519MLKEM768, X25519, secp256r1, secp384r1]`. The operator
+  passes those groups through unchanged to `tls.Config.CurvePreferences` and to
+  PostgreSQL's `ssl_groups`.
+- Every Go endpoint therefore negotiates `X25519MLKEM768` with a default client
+  when TLS 1.3 is used. TLS 1.2 sessions use classical ECDHE — hybrid KEMs are
+  TLS 1.3 only.
+- A Custom profile's explicit `groups` list is enforced as-is.
+
+### API contract (do not clear named-profile groups)
+
+`OCPBUGS-86050` establishes that components **may drop** groups they cannot
+support but **may not add groups**; named-profile groups are authoritative and
+come from the vendored API. Clearing the named groups so that Go's broader
+defaults apply (as some operators do) would add groups the profile does not
+allow and is not valid here. It would also make `SecurityProfileWatcher` see a
+different spec on startup, producing an `ACM-52345`-style restart loop.
+
+The NIST-curve ML-KEM hybrids (`SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) will
+be added to the named profiles in `openshift/api` first (tracked by
+`OCPBUGS-86050` / `OCPSTRAT-3145`). When that lands, bumping the dependency
+delivers them with no operator change.
+
+### FIPS behavior
+
+FIPS group policy is still settling. `OCPBUGS-109794` / `openshift/api#2983`
+clarifies that the NIST P-curves are FIPS-approved, the NIST-curve ML-KEM
+hybrids are approved with a validated FIPS module (Go 1.26+), plain X25519 is
+not, and `X25519MLKEM768` depends on the crypto backend. `library-go` still
+applies a stricter P-curve-only allowlist internally (`tls_fips.go`, with a
+`KNOWN DIVERGENCE` TODO), but this operator does not use that filter. It runs
+native Go FIPS and relies on `crypto/tls` to drop groups the FIPS module does
+not support. Do not add a local group filter.
+
+Per the platform program, PQC and FIPS are mutually exclusive until all
+components build on UBI 10.
+
+### PostgreSQL
+
+`ssl_groups` is derived from the same profile groups. Verified against the
+pinned PostgreSQL 18 image (OpenSSL 3.5.9): it accepts every group in the
+`TLSSecurityProfile` enum, including both NIST ML-KEM hybrids and pure
+`MLKEM1024`, and rejects unknown names. The operator only filters names that
+`library-go` does not recognize; it does not narrow the enum. If
+`POSTGRES_IMAGE` is overridden with an image whose OpenSSL predates ML-KEM,
+unknown names can prevent PostgreSQL from starting.
+
+### Proof (run these)
+
+```bash
+# Handshake matrix: named-profile posture, upstream gap, Custom enforcement,
+# classical fallback, downgrade control.
+go test ./internal/controllers/utils -run TestInventoryControllerUtils \
+  -ginkgo.focus "PQC key exchange" -count=1
+
+# Negative control: without Go's ML-KEM defaults the first spec must fail.
+GODEBUG=tlsmlkem=0 go test ./internal/controllers/utils \
+  -run TestInventoryControllerUtils -ginkgo.focus "PQC key exchange" -count=1
+
+# Namespace scan (the program's accepted method).
+# /test install-bundle-tls-scan  (PQC_CHECK=true)
+```
+
+The handshake test file is
+`internal/controllers/utils/tls_profile_pqc_test.go`.
+
+### Out of scope
+
+- **Outbound TLS** (BMC/Redfish, ISO/preflight servers, update service) — the
+  platform PQC onboarding explicitly excludes outbound connections.
+- **Post-quantum signatures and certificates** (ML-DSA/SLH-DSA): OpenShift PKI
+  and the OIDC issuer do not provide them yet. Go's ML-DSA API and OIDC
+  signature migration are tracked upstream.
+- Pure `MLKEM1024`: supported by newer Go/OpenSSL but not part of the named
+  profiles or the API enum.
+
 ## Architecture
 
 ```mermaid

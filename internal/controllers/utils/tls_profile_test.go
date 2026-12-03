@@ -394,6 +394,25 @@ var _ = Describe("TLS Profile", func() {
 			}
 			Expect(TLSGroupsToPostgres(groups)).To(Equal("X25519:prime256v1"))
 		})
+
+		It("should emit every group allowed by the API enum in OpenSSL form", func() {
+			// The pinned PostgreSQL 18 image ships OpenSSL 3.5.9, which accepts
+			// every group in the TLSSecurityProfile enum, including the ML-KEM
+			// hybrids. This guards against a dependency lowering the group map
+			// (which would silently narrow PostgreSQL's key exchange).
+			groups := []configv1.TLSGroup{
+				configv1.TLSGroupX25519,
+				configv1.TLSGroupSecP256r1,
+				configv1.TLSGroupSecP384r1,
+				configv1.TLSGroupSecP521r1,
+				configv1.TLSGroupX25519MLKEM768,
+				configv1.TLSGroupSecP256r1MLKEM768,
+				configv1.TLSGroupSecP384r1MLKEM1024,
+			}
+			Expect(TLSGroupsToPostgres(groups)).To(Equal(
+				"X25519:prime256v1:secp384r1:secp521r1:" +
+					"X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024"))
+		})
 	})
 
 	Describe("TLSProfileHash with Groups", func() {

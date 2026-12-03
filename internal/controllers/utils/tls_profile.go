@@ -257,6 +257,14 @@ func ParseTLSGroups(s string) []configv1.TLSGroup {
 // library-go are filtered out to prevent PostgreSQL from rejecting the entire
 // ssl_groups setting at startup. The only name difference for recognized groups
 // is secp256r1 (IANA/Go) → prime256v1 (OpenSSL).
+//
+// Verified against the pinned PostgreSQL 18 image (OpenSSL 3.5.9): every group
+// in the TLSSecurityProfile enum, including X25519MLKEM768,
+// SecP256r1MLKEM768 and SecP384r1MLKEM1024, is accepted, and an unknown name
+// makes OpenSSL reject the group list. The filter therefore only guards
+// against names library-go does not know; it deliberately does not narrow the
+// enum. If POSTGRES_IMAGE is overridden with an image whose OpenSSL predates
+// ML-KEM, keep this function in sync with that image's supported names.
 func TLSGroupsToPostgres(groups []configv1.TLSGroup) string {
 	pgNames := make([]string, 0, len(groups))
 	for _, g := range groups {

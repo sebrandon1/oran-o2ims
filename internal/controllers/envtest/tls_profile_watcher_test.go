@@ -39,6 +39,12 @@ var _ = Describe("TLS Profile Watcher Integration", Label("envtest"), func() {
 			}
 			Expect(err).ToNot(HaveOccurred())
 			Expect(profile.MinTLSVersion).To(Equal(configv1.VersionTLS12))
+			// The API contract (OCPBUGS-86050) requires named-profile groups
+			// to be passed through unchanged; clearing them would both add
+			// groups the profile does not allow and make the SecurityProfile
+			// Watcher see a change immediately, restarting the manager.
+			Expect(profile.Groups).To(Equal(
+				configv1.TLSProfiles[configv1.TLSProfileIntermediateType].Groups))
 		})
 
 		It("should fetch profile from a created APIServer resource", func() {
