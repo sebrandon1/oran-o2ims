@@ -1,0 +1,235 @@
+---
+name: Smoke Test (quick-ocp)
+
+on:  # yamllint disable-line rule:truthy
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      ocp_version:
+        description: OpenShift version to provision with CRC
+        type: string
+        default: "4.20"
+      require_acm:
+        description: Fail when ACM Observability is absent
+        type: boolean
+        default: false
+      collect_must_gather:
+        description: Collect a full must-gather on failure
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - hack/smoke-test.sh
+      - .github/workflows/smoke-quick-ocp.yml
+      - Makefile
+      - Dockerfile
+      - config/**
+      - api/**
+      - internal/**
+      - go.mod
+      - go.sum
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-quick-ocp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    name: Check for the OCP pull secret
+    runs-on: ubuntu-24.04
+    outputs:
+      has_secret: ${{ steps.check.outputs.has_secret }}
+    steps:
+      - name: Check OCP_PULL_SECRET
+        id: check
+        env:
+          OCP_PULL_SECRET: ${{ secrets.OCP_PULL_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -n "${OCP_PULL_SECRET}" ]; then
+            echo "has_secret=true" >>"${GITHUB_OUTPUT}"
+          else
+            echo "has_secret=false" >>"${GITHUB_OUTPUT}"
+            echo "::notice::OCP_PULL_SECRET is not configured; skipping the quick-ocp smoke test."
+          fi
+
+  smoke:
+    name: Smoke test on CRC
+    needs: preflight
+    if: needs.preflight.outputs.has_secret == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OCP_VERSION: ${{ inputs.ocp_version || '4.20' }}
+      REQUIRE_ACM: ${{ inputs.require_acm && '1' || '0' }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build the operator image
+        run: |
+          set -euo pipefail
+          podman build -t oran-o2ims-operator:smoke \
+            -f Dockerfile --platform linux/amd64 --target production .
+
+      - name: Provision a single-node OpenShift cluster
+        id: ocp
+        uses: palmsoftware/quick-ocp@v1.1.1
+        timeout-minutes: 55
+        with:
+          ocpPullSecret: ${{ secrets.OCP_PULL_SECRET }}
+          desiredOCPVersion: ${{ env.OCP_VERSION }}
+          bundleCache: true
+          waitForOperatorsReady: true
+          enableClusterMonitoring: false
+
+      - name: Configure cluster access
+        env:
+          KUBECONFIG_PATH: ${{ steps.ocp.outputs.kubeconfig-path }}
+        run: |
+          set -euo pipefail
+          kubeconfig_path="${KUBECONFIG_PATH/#\~/${HOME}}"
+          echo "KUBECONFIG=${kubeconfig_path}" >>"${GITHUB_ENV}"
+          export KUBECONFIG="${kubeconfig_path}"
+          oc whoami
+          oc get clusterversion version
+
+      - name: Ensure a default StorageClass exists
+        run: |
+          set -euo pipefail
+          default_sc="$(oc get sc -o jsonpath='{range .items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")]}{.metadata.name}{end}')"
+          if [ -z "${default_sc}" ]; then
+            oc annotate sc crc-csi-hostpath-provisioner \
+              storageclass.kubernetes.io/is-default-class=true --overwrite
+          fi
+
+      - name: Enable the internal image registry
+        id: registry
+        run: |
+          set -euo pipefail
+          oc patch configs.imageregistry.operator.openshift.io/cluster --type merge \
+            -p '{"spec":{"managementState":"Managed","defaultRoute":true,"storage":{"emptyDir":{}}}}'
+          oc wait --for=condition=Available clusteroperator/image-registry --timeout=300s
+
+          route=""
+          for _ in $(seq 1 60); do
+            route="$(oc get route default-route -n openshift-image-registry \
+              -o jsonpath='{.spec.host}' 2>/dev/null || true)"
+            if [ -n "${route}" ]; then
+              break
+            fi
+            sleep 5
+          done
+          if [ -z "${route}" ]; then
+            echo "image registry route was not created" >&2
+            exit 1
+          fi
+          echo "route=${route}" >>"${GITHUB_OUTPUT}"
+
+      - name: Push the operator image to the internal registry
+        env:
+          REGISTRY_ROUTE: ${{ steps.registry.outputs.route }}
+          API_URL: ${{ steps.ocp.outputs.api-url }}
+          KUBEADMIN_PASSWORD: ${{ steps.ocp.outputs.kubeadmin-password }}
+        run: |
+          set -euo pipefail
+          oc create namespace oran-o2ims --dry-run=client -o yaml | oc apply -f -
+
+          token="$(oc whoami -t 2>/dev/null || true)"
+          if [ -z "${token}" ]; then
+            oc login --server="${API_URL}" --insecure-skip-tls-verify=true \
+              -u kubeadmin -p "${KUBEADMIN_PASSWORD}"
+            token="$(oc whoami -t)"
+          fi
+
+          tag="smoke-${GITHUB_RUN_ID}"
+          image="${REGISTRY_ROUTE}/oran-o2ims/oran-o2ims-operator:${tag}"
+          podman login --tls-verify=false -u kubeadmin -p "${token}" "${REGISTRY_ROUTE}"
+          podman tag oran-o2ims-operator:smoke "${image}"
+          podman push --tls-verify=false "${image}"
+
+      - name: Deploy the operator
+        env:
+          IMAGE_TAG: smoke-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          img="image-registry.openshift-image-registry.svc:5000/oran-o2ims/oran-o2ims-operator:${IMAGE_TAG}"
+
+          cat >config/manager/env-config.yaml <<'EOF'
+          apiVersion: v1
+          data:
+            imagePullPolicy: IfNotPresent
+          kind: ConfigMap
+          metadata:
+            name: env-config
+          EOF
+
+          make kustomize
+          (cd config/manager && ../../bin/kustomize edit set image "controller=${img}")
+
+          if ! oc get crd servicemonitors.monitoring.coreos.com >/dev/null 2>&1; then
+            sed -i '/^- \.\.\/prometheus$/d' config/default/kustomization.yaml
+          fi
+
+          bin/kustomize build config/crd | oc apply -f -
+          bin/kustomize build config/default | oc apply -f -
+
+      - name: Wait for the service-CA secrets
+        run: |
+          set -euo pipefail
+          oc -n oran-o2ims wait --for=create secret/controller-manager-metrics-tls --timeout=180s
+          oc -n oran-o2ims wait --for=create secret/oran-o2ims-webhook-server-cert --timeout=180s
+
+      - name: Run the smoke test
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          args=(--namespace oran-o2ims)
+          if [ "${REQUIRE_ACM}" = "1" ]; then
+            args+=(--require-acm)
+          fi
+          ./hack/smoke-test.sh "${args[@]}"
+
+      - name: Collect diagnostics
+        if: failure()
+        env:
+          COLLECT_MUST_GATHER: ${{ inputs.collect_must_gather }}
+        run: |
+          set -uo pipefail
+          diag="${RUNNER_TEMP}/o2ims-smoke-diag"
+          mkdir -p "${diag}"
+          oc -n oran-o2ims get deploy,po,svc,ingress,events -o wide >"${diag}/resources.txt" 2>&1 || true
+          oc -n oran-o2ims get inventory default -o yaml >"${diag}/inventory.yaml" 2>&1 || true
+          for deploy in oran-o2ims-controller-manager postgres-server resource-server \
+            cluster-server alarms-server artifacts-server provisioning-server hardwaremanager-server; do
+            oc -n oran-o2ims logs "deploy/${deploy}" --all-containers --tail=300 \
+              >"${diag}/${deploy}.log" 2>&1 || true
+            oc -n oran-o2ims logs "deploy/${deploy}" --all-containers --previous --tail=300 \
+              >>"${diag}/${deploy}.log" 2>&1 || true
+          done
+          oc adm inspect ns/oran-o2ims --dest-dir="${diag}/inspect" >/dev/null 2>&1 || true
+          if [ "${COLLECT_MUST_GATHER}" = "true" ]; then
+            oc adm must-gather --dest-dir="${diag}/must-gather" >/dev/null 2>&1 || true
+          fi
+
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o2ims-smoke-diagnostics
+          path: ${{ runner.temp }}/o2ims-smoke-diag
+          if-no-files-found: ignore
+          retention-days: 7

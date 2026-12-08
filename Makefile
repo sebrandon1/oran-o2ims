@@ -588,6 +588,14 @@ test-kustomize: ## Validate that all kustomization.yaml files can build successf
 	@echo "Validating kustomization files..."
 	$(PROJECT_DIR)/hack/test-kustomize.sh
 
+SMOKE_NAMESPACE ?= oran-o2ims
+REQUIRE_ACM ?= 0
+
+.PHONY: smoke-test
+smoke-test: ## Run the deployment smoke test against the current KUBECONFIG.
+	./hack/smoke-test.sh --namespace $(SMOKE_NAMESPACE) \
+		$(if $(filter 1 true yes,$(REQUIRE_ACM)),--require-acm,)
+
 .PHONY: yq
 .PHONY: $(YQ)
 yq: sync-git-submodules $(YQ) ## Download yq locally if necessary. If wrong version is installed, it will be removed before downloading.
