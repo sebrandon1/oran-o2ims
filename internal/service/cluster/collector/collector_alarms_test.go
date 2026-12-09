@@ -39,7 +39,7 @@ var _ = Describe("Alarms Collector", func() {
 
 		BeforeEach(func() {
 			scheme = runtime.NewScheme()
-			_ = clusterv1.AddToScheme(scheme)
+			_ = clusterv1.Install(scheme)
 
 			withWatch := fake.NewClientBuilder().WithScheme(scheme).Build()
 			r = &AlarmsDataSource{
@@ -109,7 +109,7 @@ var _ = Describe("Alarms Collector", func() {
 
 		BeforeEach(func() {
 			scheme = runtime.NewScheme()
-			_ = clusterv1.AddToScheme(scheme)
+			_ = clusterv1.Install(scheme)
 
 			withWatch := fake.NewClientBuilder().WithScheme(scheme).Build()
 			r = &AlarmsDataSource{

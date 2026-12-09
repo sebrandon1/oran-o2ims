@@ -99,7 +99,7 @@ var _ = BeforeSuite(func() {
 	Expect(err).ToNot(HaveOccurred())
 	err = policiesv1.AddToScheme(testScheme)
 	Expect(err).ToNot(HaveOccurred())
-	err = clusterv1.AddToScheme(testScheme)
+	err = clusterv1.Install(testScheme)
 	Expect(err).ToNot(HaveOccurred())
 	err = assistedservicev1beta1.AddToScheme(testScheme)
 	Expect(err).ToNot(HaveOccurred())

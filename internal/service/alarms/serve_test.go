@@ -90,7 +90,7 @@ func newAlarmsTestRouter(t *testing.T) (http.Handler, *generated.MockAlarmReposi
 	t.Helper()
 	g := NewWithT(t)
 
-	swagger, err := alarmapi.GetSwagger()
+	swagger, err := alarmapi.GetSpec()
 	g.Expect(err).ToNot(HaveOccurred())
 
 	ctrl := gomock.NewController(t)

@@ -514,7 +514,7 @@ func (d *K8SDataSource) Watch(ctx context.Context) error {
 	go func() {
 		// Create a Reflector to watch ManagedCluster objects
 		clusterLister := cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
 				var managedClusterList v1.ManagedClusterList
 				err := d.hubClient.List(ctx, &managedClusterList, &client.ListOptions{Raw: &options})
 				if err != nil {
@@ -522,7 +522,7 @@ func (d *K8SDataSource) Watch(ctx context.Context) error {
 				}
 				return &managedClusterList, nil
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
 				var managedClusterList v1.ManagedClusterList
 				w, err := d.hubClient.Watch(ctx, &managedClusterList, &client.ListOptions{Raw: &options})
 				if err != nil {
@@ -547,7 +547,7 @@ func (d *K8SDataSource) Watch(ctx context.Context) error {
 
 		// Create a Reflector to watch Agent objects
 		agentLister := cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
 				var agentList v1beta1.AgentList
 				err := d.hubClient.List(ctx, &agentList, &client.ListOptions{Raw: &options})
 				if err != nil {
@@ -555,7 +555,7 @@ func (d *K8SDataSource) Watch(ctx context.Context) error {
 				}
 				return &agentList, nil
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
 				var agentList v1beta1.AgentList
 				w, err := d.hubClient.Watch(ctx, &agentList, &client.ListOptions{Raw: &options})
 				if err != nil {

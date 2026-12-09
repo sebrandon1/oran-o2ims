@@ -23,7 +23,7 @@ linters:
     - promlinter
     - revive
     - sloglint
-    # - staticcheck # TODO
+    - staticcheck
     - unconvert
     - unparam
     - unused
@@ -123,6 +123,20 @@ linters:
     sloglint:
       context: scope
       attr-only: true
+    staticcheck:
+      # QF (quickfix) checks are editor "simplify" suggestions; this repo
+      # already enforces gofmt, goimports, gocritic, unconvert, and
+      # usestdlibvars for that class of cleanup.
+      checks:
+        - SA*
+        - S1*
+        - ST*
+        # API/CRD field names use the O-RAN spelling (Id), which is part of
+        # the published schema and cannot be renamed.
+        - -ST1003
+      dot-import-whitelist:
+        - github.com/onsi/ginkgo/v2
+        - github.com/onsi/gomega
     wrapcheck:
       # Errors returned from these packages are deliberately typed: wrapping
       # them would break errors.As(*typederrors.InputError) and the exit-code
@@ -162,6 +176,19 @@ linters:
       - linters: [gosec]
         path: _test\.go$
         text: G101
+      # unparam is valuable for production signatures; the Ginkgo test helpers
+      # are deliberately parameterized even when a value is currently constant.
+      - linters: [unparam]
+        path: _test\.go$
+      # Requeue is deprecated in favor of RequeueAfter, but they are not
+      # equivalent: Requeue goes through the rate limiter's exponential
+      # backoff, while RequeueAfter bypasses it. Keep the current semantics.
+      - linters: [staticcheck]
+        text: 'SA1019: \(sigs\.k8s\.io/controller-runtime\.Result\)\.Requeue'
+      # The inline HardwareProfile firmware fields are deprecated but still
+      # accepted for backward compatibility; see hardwareprofile_webhook.go.
+      - linters: [staticcheck]
+        text: 'SA1019: \(github\.com/openshift-kni/oran-o2ims/api/hardwaremanagement/v1alpha1\.HardwareProfileSpec\)\.(BiosFirmware|BmcFirmware|NicFirmware)'
     paths:
       - third_party$
       - builtin$

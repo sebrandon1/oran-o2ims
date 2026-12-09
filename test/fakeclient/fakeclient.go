@@ -62,8 +62,7 @@ func init() {
 		&hwmgmtv1alpha1.FirmwareCatalog{}, &hwmgmtv1alpha1.FirmwareCatalogList{})
 	Scheme.AddKnownTypes(policiesv1.SchemeGroupVersion,
 		&policiesv1.Policy{}, &policiesv1.PolicyList{})
-	Scheme.AddKnownTypes(clusterv1.SchemeGroupVersion,
-		&clusterv1.ManagedCluster{}, &clusterv1.ManagedClusterList{})
+	utilruntime.Must(clusterv1.Install(Scheme))
 	Scheme.AddKnownTypes(openshiftv1.SchemeGroupVersion,
 		&openshiftv1.ClusterVersion{},
 		&openshiftv1.Proxy{}, &openshiftv1.ProxyList{})
@@ -76,10 +75,8 @@ func init() {
 	Scheme.AddKnownTypes(ibguv1alpha1.SchemeGroupVersion, &ibguv1alpha1.ImageBasedGroupUpgrade{})
 	Scheme.AddKnownTypes(msav1beta1.SchemeGroupVersion,
 		&msav1beta1.ManagedServiceAccount{}, &msav1beta1.ManagedServiceAccountList{})
-	Scheme.AddKnownTypes(workv1.SchemeGroupVersion,
-		&workv1.ManifestWork{}, &workv1.ManifestWorkList{})
-	Scheme.AddKnownTypes(addonv1alpha1.SchemeGroupVersion,
-		&addonv1alpha1.ManagedClusterAddOn{}, &addonv1alpha1.ManagedClusterAddOnList{})
+	utilruntime.Must(workv1.Install(Scheme))
+	utilruntime.Must(addonv1alpha1.Install(Scheme))
 	utilruntime.Must(metal3v1alpha1.AddToScheme(Scheme))
 	utilruntime.Must(hivev1.AddToScheme(Scheme))
 }

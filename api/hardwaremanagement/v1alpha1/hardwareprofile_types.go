@@ -123,7 +123,3 @@ type HardwareProfileList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []HardwareProfile `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(&HardwareProfile{}, &HardwareProfileList{})
-}

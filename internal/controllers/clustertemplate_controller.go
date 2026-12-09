@@ -57,7 +57,7 @@ type clusterTemplateReconcilerTask struct {
 }
 
 func doNotRequeue() ctrl.Result {
-	return ctrl.Result{Requeue: false}
+	return ctrl.Result{}
 }
 
 func requeueWithError(err error) (ctrl.Result, error) {
@@ -78,6 +78,7 @@ func requeueWithShortInterval() ctrl.Result {
 }
 
 func requeueImmediately() ctrl.Result {
+	// Requeue true is intentional: it goes through the rate limiter's exponential backoff, while RequeueAfter bypasses it.
 	return ctrl.Result{Requeue: true}
 }
 
@@ -120,7 +121,7 @@ func (r *ClusterTemplateReconciler) Reconcile(ctx context.Context, req ctrl.Requ
 		} else {
 			r.Logger.InfoContext(ctx, "Reconciliation completed",
 				slog.Duration("duration", duration),
-				slog.Bool("requeue", result.Requeue),
+				slog.Bool("requeue", result.RequeueAfter > 0),
 				slog.Duration("requeueAfter", result.RequeueAfter))
 		}
 	}()

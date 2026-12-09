@@ -42,7 +42,7 @@ func init() {
 // RegisterMetricsHandler registers the /metrics endpoint on the given mux,
 // wrapping it with authentication and authorization middleware.
 func RegisterMetricsHandler(mux *http.ServeMux, authn, authz func(http.Handler) http.Handler) {
-	var handler http.Handler = promhttp.Handler()
+	handler := promhttp.Handler()
 	handler = authz(handler)
 	handler = authn(handler)
 	mux.Handle(MetricsPath, handler)

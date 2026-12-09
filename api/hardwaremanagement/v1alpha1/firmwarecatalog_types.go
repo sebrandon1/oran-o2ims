@@ -128,7 +128,3 @@ type FirmwareCatalogList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []FirmwareCatalog `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(&FirmwareCatalog{}, &FirmwareCatalogList{})
-}

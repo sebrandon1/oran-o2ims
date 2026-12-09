@@ -64,7 +64,7 @@ var _ = BeforeSuite(func() {
 	k8sClient, err = client.New(cfg, client.Options{Scheme: scheme})
 	Expect(err).ToNot(HaveOccurred())
 
-	swagger, err := generated.GetSwagger()
+	swagger, err := generated.GetSpec()
 	Expect(err).ToNot(HaveOccurred())
 
 	server := provisioningapi.ProvisioningServer{

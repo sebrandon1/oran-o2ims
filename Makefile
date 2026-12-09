@@ -33,7 +33,7 @@ BASHATE_VERSION ?= 2.1.1
 CONTROLLER_GEN_VERSION ?= v0.23.0
 
 # GOLANGCI_LINT_VERSION defines the golangci-lint version to download from go modules.
-GOLANGCI_LINT_VERSION ?= v2.15.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
 
 # KUSTOMIZE_VERSION defines the kustomize version to download from go modules.
 # v5.8.3 requires Go 1.27; the CI builder image is Go 1.26.10 (GOTOOLCHAIN=local).

@@ -66,9 +66,9 @@ func NewClientForHub() (client.WithWatch, error) {
 func GetSchemeForHub() *runtime.Scheme {
 	scheme := runtime.NewScheme()
 	utilruntime.Must(corev1.AddToScheme(scheme))
-	utilruntime.Must(clusterv1.AddToScheme(scheme))
-	utilruntime.Must(clusterv1beta1.AddToScheme(scheme))
-	utilruntime.Must(clusterv1beta2.AddToScheme(scheme))
+	utilruntime.Must(clusterv1.Install(scheme))
+	utilruntime.Must(clusterv1beta1.Install(scheme))
+	utilruntime.Must(clusterv1beta2.Install(scheme))
 	utilruntime.Must(monitoringv1.AddToScheme(scheme))
 	utilruntime.Must(agentv1beta1.AddToScheme(scheme))
 	utilruntime.Must(provisioningv1alpha1.AddToScheme(scheme))
@@ -151,7 +151,7 @@ func GetSchemeForCluster() *runtime.Scheme {
 	utilruntime.Must(corev1.AddToScheme(scheme))
 	utilruntime.Must(appsv1.AddToScheme(scheme))
 	utilruntime.Must(apiextensionsv1.AddToScheme(scheme))
-	utilruntime.Must(workv1.AddToScheme(scheme))
+	utilruntime.Must(workv1.Install(scheme))
 	utilruntime.Must(monitoringv1.AddToScheme(scheme))
 	utilruntime.Must(machineconfigv1.Install(scheme))
 

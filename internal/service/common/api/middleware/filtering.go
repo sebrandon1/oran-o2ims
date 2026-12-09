@@ -79,7 +79,7 @@ func NewFilterAdapterWithSchemas(logger *slog.Logger, schemas map[string]*openap
 	}
 
 	var schemaValidator *SchemaValidator
-	if schemas != nil && len(schemas) > 0 {
+	if len(schemas) > 0 {
 		schemaValidator = NewSchemaValidator(schemas)
 	}
 

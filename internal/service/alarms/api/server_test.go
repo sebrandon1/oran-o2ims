@@ -506,7 +506,7 @@ var _ = Describe("AlarmsServer", func() {
 		var handler http.Handler
 
 		BeforeEach(func() {
-			swagger, err := alarmapi.GetSwagger()
+			swagger, err := alarmapi.GetSpec()
 			Expect(err).ToNot(HaveOccurred())
 			validation := middleware.OpenAPIValidation(swagger)
 			handler = validation(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -548,7 +548,7 @@ var _ = Describe("AlarmsServer", func() {
 		var handler http.Handler
 
 		BeforeEach(func() {
-			swagger, err := alarmapi.GetSwagger()
+			swagger, err := alarmapi.GetSpec()
 			Expect(err).ToNot(HaveOccurred())
 			validation := middleware.OpenAPIValidation(swagger)
 			handler = validation(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -598,7 +598,7 @@ var _ = Describe("AlarmsServer", func() {
 		// (omitempty on the unspecified Nullable zero value). A set filter appears normally.
 
 		createSubscriptionHTTP := func(extraFields string) *httptest.ResponseRecorder {
-			swagger, err := alarmapi.GetSwagger()
+			swagger, err := alarmapi.GetSpec()
 			Expect(err).ToNot(HaveOccurred())
 
 			ts := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -685,7 +685,7 @@ var _ = Describe("AlarmsServer", func() {
 		var handler http.Handler
 
 		BeforeEach(func() {
-			swagger, err := alarmapi.GetSwagger()
+			swagger, err := alarmapi.GetSpec()
 			Expect(err).ToNot(HaveOccurred())
 			validation := middleware.OpenAPIValidation(swagger)
 			handler = validation(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

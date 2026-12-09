@@ -133,10 +133,3 @@ type NodeAllocationRequestList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []NodeAllocationRequest `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(
-		&NodeAllocationRequest{},
-		&NodeAllocationRequestList{},
-	)
-}

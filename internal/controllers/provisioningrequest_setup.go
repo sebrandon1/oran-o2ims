@@ -182,11 +182,7 @@ func provisioningRequestUpdatePredicate(e event.UpdateEvent) bool {
 	// The skip-cleanup annotation is a presence flag with an empty value.
 	_, oldHasSkipCleanup := oldAnnotations[ctlrutils.SkipCleanupAnnotation]
 	_, newHasSkipCleanup := newAnnotations[ctlrutils.SkipCleanupAnnotation]
-	if oldHasSkipCleanup != newHasSkipCleanup {
-		return true
-	}
-
-	return false
+	return oldHasSkipCleanup != newHasSkipCleanup
 }
 
 // enqueueProvisioningRequestForNAR maps NodeAllocationRequest status changes to

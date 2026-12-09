@@ -24,7 +24,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	clusterv1 "open-cluster-management.io/api/cluster/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	crclient "sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
 	ctlrutils "github.com/openshift-kni/oran-o2ims/internal/controllers/utils"
@@ -237,7 +236,7 @@ func (d *AlarmsDataSource) getManagedCluster(ctx context.Context, version string
 	defer cancel()
 
 	var managedClusters clusterv1.ManagedClusterList
-	err := d.hubClient.List(ctxWithTimeout, &managedClusters, &crclient.ListOptions{
+	err := d.hubClient.List(ctxWithTimeout, &managedClusters, &client.ListOptions{
 		LabelSelector: selector.Add(*versionSelector).Add(*localClusterRequirement),
 		Limit:         1,
 	})
@@ -253,7 +252,7 @@ func (d *AlarmsDataSource) getManagedCluster(ctx context.Context, version string
 }
 
 // getRules gets rules defined within a PrometheusRule
-func (d *AlarmsDataSource) getRules(ctx context.Context, cl crclient.Client) ([]monitoringv1.Rule, error) {
+func (d *AlarmsDataSource) getRules(ctx context.Context, cl client.Client) ([]monitoringv1.Rule, error) {
 	ctxWithTimeout, cancel := context.WithTimeout(ctx, clients.ListRequestTimeout)
 	defer cancel()
 

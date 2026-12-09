@@ -350,7 +350,7 @@ func LocationToModel(record *Location, oCloudSiteIDs []uuid.UUID) generated.Loca
 	// Handle CivicAddress (array of {caType, caValue})
 	// caType arrives as int from the watch path (convertCivicAddress stores CaType as int)
 	// or as float64 from the DB path (JSON numbers deserialize to float64).
-	if record.CivicAddress != nil && len(record.CivicAddress) > 0 {
+	if len(record.CivicAddress) > 0 {
 		civicAddr := make([]struct {
 			CaType  int    `json:"caType"`
 			CaValue string `json:"caValue"`

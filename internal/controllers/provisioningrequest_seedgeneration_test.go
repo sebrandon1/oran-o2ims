@@ -36,7 +36,7 @@ func newSeedTestClient(t *testing.T, objects ...client.Object) client.Client {
 	t.Helper()
 	scheme := runtime.NewScheme()
 	for _, add := range []func(*runtime.Scheme) error{
-		provisioningv1alpha1.AddToScheme, corev1.AddToScheme, batchv1.AddToScheme, hivev1.AddToScheme, clusterv1.AddToScheme, addonv1alpha1.AddToScheme, workv1.AddToScheme,
+		provisioningv1alpha1.AddToScheme, corev1.AddToScheme, batchv1.AddToScheme, hivev1.AddToScheme, clusterv1.Install, addonv1alpha1.Install, workv1.Install,
 	} {
 		if err := add(scheme); err != nil {
 			t.Fatal(err)

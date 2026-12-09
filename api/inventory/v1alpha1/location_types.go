@@ -110,7 +110,3 @@ type LocationList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []Location `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(&Location{}, &LocationList{})
-}

@@ -112,8 +112,11 @@ func resolveFirmwareImages(ctx context.Context, c client.Client,
 // own URL and version.
 func resolveInlineFirmware(spec hwmgmtv1alpha1.HardwareProfileSpec) resolvedFirmware {
 	var resolved resolvedFirmware
+
 	resolved.BiosFirmware = Firmware{URL: spec.BiosFirmware.URL, Version: spec.BiosFirmware.Version}
+
 	resolved.BmcFirmware = Firmware{URL: spec.BmcFirmware.URL, Version: spec.BmcFirmware.Version}
+
 	for _, nic := range spec.NicFirmware {
 		resolved.NicFirmware = append(resolved.NicFirmware, Firmware{URL: nic.URL, Version: nic.Version})
 	}

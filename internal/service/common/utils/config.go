@@ -246,6 +246,7 @@ func (c *CommonServerConfig) CreateOAuthConfig(ctx context.Context) (*ctlrutils.
 		go dynamicClientCert.Run(ctx, 1)
 	}
 
+	//nolint:gosec // G125: TokenEndpoint is operator configuration, not user-controlled request input.
 	tokenURL, err := url.JoinPath(c.OAuth.IssuerURL, c.OAuth.TokenEndpoint)
 	if err != nil {
 		return nil, fmt.Errorf("failed to construct token URL: %w", err)

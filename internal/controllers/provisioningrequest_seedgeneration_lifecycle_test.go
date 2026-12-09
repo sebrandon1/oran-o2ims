@@ -63,7 +63,7 @@ func TestSeedGenerationFinalizerCleanupSurvivesSnapshotDeletion(t *testing.T) {
 	hubScheme := runtime.NewScheme()
 	for _, add := range []func(*runtime.Scheme) error{
 		provisioningv1alpha1.AddToScheme, corev1.AddToScheme, batchv1.AddToScheme,
-		addonv1alpha1.AddToScheme, clusterv1.AddToScheme,
+		addonv1alpha1.Install, clusterv1.Install,
 	} {
 		if err := add(hubScheme); err != nil {
 			t.Fatal(err)
@@ -511,7 +511,7 @@ func seedLifecycleTestStatus() *provisioningv1alpha1.SeedGenerationStatus {
 func newSeedLifecycleSpokeClient(t *testing.T, objects ...client.Object) client.WithWatch {
 	t.Helper()
 	scheme := runtime.NewScheme()
-	for _, add := range []func(*runtime.Scheme) error{corev1.AddToScheme, apiextensionsv1.AddToScheme, workv1.AddToScheme} {
+	for _, add := range []func(*runtime.Scheme) error{corev1.AddToScheme, apiextensionsv1.AddToScheme, workv1.Install} {
 		if err := add(scheme); err != nil {
 			t.Fatal(err)
 		}

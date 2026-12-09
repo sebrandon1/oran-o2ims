@@ -1056,6 +1056,7 @@ func (t *provisioningRequestReconcilerTask) applyClusterInstance(ctx context.Con
 	// Execute the Apply Operation
 	// This single API call instructs the server to converge the object to our desired state.
 	// The server handles the complex logic of creating or merging the changes.
+	//nolint:staticcheck // SA1019: client.Client.Apply requires a runtime.ApplyConfiguration; Unstructured objects must use the Apply patch type.
 	if err := t.client.Patch(ctx, patchObj, client.Apply, patchOpts...); err != nil {
 		// Standard error handling for Kubernetes API calls.
 		if errors.IsConflict(err) {

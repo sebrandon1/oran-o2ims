@@ -216,7 +216,3 @@ type InventoryList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []Inventory `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(&Inventory{}, &InventoryList{})
-}

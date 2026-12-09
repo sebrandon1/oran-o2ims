@@ -192,5 +192,6 @@ func (v *hardwareProfileValidator) validateFirmwareImages(ctx context.Context, h
 // hasInlineFirmware reports whether any of the deprecated inline firmware
 // fields are populated.
 func hasInlineFirmware(hp *hwmgmtv1alpha1.HardwareProfile) bool {
+
 	return !hp.Spec.BiosFirmware.IsEmpty() || !hp.Spec.BmcFirmware.IsEmpty() || len(hp.Spec.NicFirmware) > 0
 }

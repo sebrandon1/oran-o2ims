@@ -406,7 +406,3 @@ type ProvisioningRequestList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []ProvisioningRequest `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(&ProvisioningRequest{}, &ProvisioningRequestList{})
-}

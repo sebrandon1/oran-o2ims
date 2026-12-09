@@ -72,7 +72,7 @@ func Serve(config *api.AlarmsServerConfig) error {
 	auth.ServiceName = "alarms-server"
 
 	// Get and validate the openapi spec file
-	swagger, err := generated.GetSwagger()
+	swagger, err := generated.GetSpec()
 	if err != nil {
 		return fmt.Errorf("failed to get swagger: %w", err)
 	}

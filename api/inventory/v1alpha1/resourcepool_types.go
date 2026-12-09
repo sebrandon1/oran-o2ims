@@ -72,7 +72,3 @@ type ResourcePoolList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []ResourcePool `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(&ResourcePool{}, &ResourcePoolList{})
-}

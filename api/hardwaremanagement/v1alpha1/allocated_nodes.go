@@ -107,10 +107,3 @@ type AllocatedNodeList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []AllocatedNode `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(
-		&AllocatedNode{},
-		&AllocatedNodeList{},
-	)
-}

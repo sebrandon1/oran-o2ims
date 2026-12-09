@@ -1753,10 +1753,10 @@ var _ = Describe("Helpers", func() {
 				testClient client.Client
 				scheme     *runtime.Scheme
 
-				testNamespace        string = "test-namespace"
+				testNamespace        = "test-namespace"
 				newHwProfile         *hwmgmtv1alpha1.HardwareProfile
-				currentHwProfileName string = "profile-v1"
-				newHwProfileName     string = "profile-v2"
+				currentHwProfileName = "profile-v1"
+				newHwProfileName     = "profile-v2"
 				nar                  *hwmgmtv1alpha1.NodeAllocationRequest
 
 				spokeNodeNames []string // populated by each context's BeforeEach
