@@ -29,9 +29,10 @@ internal/service/performance/
     ├── db/                migrations, models, repo (+ mocks)
     ├── serviceconfig/     retention/deprecation cleanup ticker
     ├── listener/          pg_listener.go (LISTEN/NOTIFY)
-    ├── pmdictionary/      curated definitions + PromQL mappings
+    ├── pmdictionary/      curated definitions + PromQL mappings + overrides
     ├── resolver/          scope criteria to Thanos matchers, identity to owner
     ├── thanos/            HTTP PromQL client + thanosmock
+    ├── evaluator/         one tick: render, query, validate, project, status
     ├── reporter/          per-subscription scheduling and state
     └── notifier_provider/ NOTIFICATION webhooks + STREAM producer
 ```
@@ -62,10 +63,11 @@ cmd -> serve -> api -> internal/* strings
 
 ## Current state
 
-Implemented: `internal/pmdictionary`, `internal/resolver`, `internal/thanos`
-(with `thanosmock`). The `cmd` package has a root and a `serve` placeholder;
-nothing is registered in `main.go` yet, and there is no `api/`, `db/`,
-`serviceconfig`, `listener`, `reporter` or `notifier_provider` package.
+Implemented: `internal/pmdictionary` (with the reviewed `data/overrides.json`), `internal/resolver`,
+`internal/thanos` (with `thanosmock`), and `internal/evaluator` (validation, projection, and the
+one-tick `render -> query -> validate -> project` loop with `RUNNING`/`DEGRADED`/`FAILED`). The
+`cmd` package has a root and a `serve` placeholder; nothing is registered in `main.go` yet, and
+there is no `api/`, `db/`, `serviceconfig`, `listener`, `reporter` or `notifier_provider` package.
 
 ## Catalog data
 
@@ -73,3 +75,6 @@ nothing is registered in `main.go` yet, and there is no `api/`, `db/`,
 [oran-o2ims#5313](https://github.com/openshift-kni/oran-o2ims/pull/5313) at
 commit `b6b8da91`. It is about 1 MB embedded in the binary. `SOURCE.md` records
 the provenance; refresh the four files together and update `pmdictionary.SourceCommit`.
+`data/overrides.json` holds the reviewed per-mapping changes (a `sumBy` for
+cluster totals, a disable for metrics removed from kube-state-metrics v2),
+applied by `Load()` and re-checked against the catalog on every load.

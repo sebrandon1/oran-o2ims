@@ -169,13 +169,24 @@ type Catalog struct {
 	byName map[[2]string]*Mapping
 }
 
-// Load reads the embedded catalog.
+// Load reads the embedded catalog and applies the reviewed overrides.
 func Load() (*Catalog, error) {
 	sub, err := fs.Sub(embedded, "data")
 	if err != nil {
 		return nil, fmt.Errorf("open embedded catalog: %w", err)
 	}
-	return LoadFS(sub)
+	c, err := LoadFS(sub)
+	if err != nil {
+		return nil, err
+	}
+	overrides, err := DefaultOverrides()
+	if err != nil {
+		return nil, err
+	}
+	if err := Apply(c, overrides); err != nil {
+		return nil, err
+	}
+	return c, nil
 }
 
 // LoadFS reads prometheus-mappings.json and the three definition files from fsys.
