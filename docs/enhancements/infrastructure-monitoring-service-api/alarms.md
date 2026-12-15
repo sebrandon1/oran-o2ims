@@ -778,17 +778,17 @@ This is essentially a typical CRUD app and we need the following
 This deployment can be leveraged by many microservices by creating their own Database.
 
 - Deployment: One replica should be good enough for our case.
-  Default username, password and dbname (note this is simply to allow postgres pod initialize) should be provided.
+  The default admin password (note this is simply to allow the postgres pod to initialize) should be provided.
   Deployment should also mount to the right path `/var/lib/postgresql/data` (please check the latest docs).
 - PersistentVolumeClaim: At least 20G PVC should be used. Using test, we used about 60k rows DB which took about ~2Gb
 - Service: ClusterIP should be good as it's only used within the cluster.
-- Secrets: default creds needed to spin postgres
-  - POSTGRES_ADMIN_USER: `o-ran`
-  - POSTGRES_ADMIN_PASSWORD: `o-ran`
+- Secrets: default credentials needed to spin postgres
+  - POSTGRESQL_ADMIN_PASSWORD: `o-ran`
 - ConfigMap:
   - POSTGRES_HOST: "postgres.o-ran-namespace.svc.cluster.local"
   - POSTGRES_PORT: "5432"
-  - POSTGRES_DEFAULT_DB: `o-ran` # Note: this is simply there to be explicit. If not provided `POSTGRES_USER` is used to create default DB. But ultimately this DB will not be used as each service will create their own.
+
+Each service creates its own database from its init container.
 
 With the Secrets and ConfigMap applied, an app may connect to the DB with the following given the service (assuming initContainer of app already created DB `alarms`):
 
@@ -818,7 +818,7 @@ Note:
 - Introduce server specific commands. In this case we need something that can init a new DB and migrate as needed E.g
 
   ```shell
-  oran-o2ims alarms db-migration -h
+  oran-o2ims alarms-server migrate -h
   ```
   
 ## Future Updates

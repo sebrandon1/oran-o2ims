@@ -10,8 +10,8 @@ The following data is collected:
 
 - O-Cloud Manager custom resources (from all namespaces)
   - `clcm.openshift.io`: ClusterTemplates, ProvisioningRequests,
-    HardwareProfiles, NodeAllocationRequests, AllocatedNodes
-  - `ocloud.openshift.io`: Inventories
+    HardwareProfiles, FirmwareCatalogs, NodeAllocationRequests, AllocatedNodes
+  - `ocloud.openshift.io`: Inventories, Locations, OCloudSites, ResourcePools
 - Metal3 resources (from all namespaces)
   - BareMetalHosts
   - HostFirmwareSettings
@@ -98,8 +98,8 @@ Key locations within the output:
 
 | Path | Contents |
 |---|---|
-| `clcm/` | O-Cloud Manager CRs (ClusterTemplates, ProvisioningRequests, NodeAllocationRequests, AllocatedNodes, etc.) |
-| `ocloud/` | Inventory CRs |
+| `clcm/` | O-Cloud Manager CRs (ClusterTemplates, ProvisioningRequests, HardwareProfiles, FirmwareCatalogs, NodeAllocationRequests, AllocatedNodes) |
+| `ocloud/` | Inventory hierarchy CRs (Inventories, Locations, OCloudSites, ResourcePools) |
 | `metal3/` | BareMetalHosts, HostFirmwareSettings, HostFirmwareComponents, HardwareData |
 | `metal3/preprovisioning-secrets/` | Secrets referenced by BMH preprovisioningNetworkDataName |
 | `logs/ocloud-manager/` | Pod logs from O-Cloud Manager namespace |

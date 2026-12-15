@@ -65,7 +65,7 @@ func (r *MyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (result 
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration),
@@ -124,7 +124,7 @@ Always use structured error logging:
 ```go
 // ❌ Bad - String formatting
 logger.ErrorContext(ctx, "Failed to create resource",
-    slog.String("error", err.Error()),
+    slog.Any("error", err),
     slog.String("name", resourceName))
 
 // ✅ Good - Structured helper
@@ -177,7 +177,7 @@ Controllers should receive their logger from the properly configured application
 Logger: logger.With("controller", "MyController"),
 
 // ❌ Incorrect - Creates new logger instance
-Logger: slog.New(logging.NewLoggingContextHandler(slog.LevelInfo)),
+Logger: slog.New(logging.NewContextHandler(slog.NewJSONHandler(os.Stdout, nil), slog.LevelInfo)),
 ```
 
 ### Standard Utilities

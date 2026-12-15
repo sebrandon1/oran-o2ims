@@ -11,7 +11,7 @@ See [Environment Setup](./environment-setup.md).
 
 ## Repository layout
 
-This guide describes the Git repository content required by the O‑Cloud Manager to deploy and configure a cluster. We recommend organizing the repo as follows. For concrete examples, see the sample content under [git-setup](../samples/git-setup/).
+This guide describes the Git repository content required by the O-Cloud Manager to deploy and configure a cluster. We recommend organizing the repo as follows. For concrete examples, see the sample content under [git-setup](../samples/git-setup/).
 
 > [!WARNING]
 > The layout below includes Kubernetes `Secret` objects such as `pull-secret.yaml` and the BMC credential Secrets in the sample inventory.
@@ -79,7 +79,7 @@ or extracted from the [ztp-site-generate](https://catalog.redhat.com/software/co
   a ClusterTemplate's namespace. See the [example](../samples/git-setup/policytemplates/version_4.Y.Z/sno-ran-du/ns.yaml).
 * In the ACM PGs, set `policyAnnotations` to include the annotation `clustertemplates.clcm.openshift.io/templates` with a comma-separated
   list of ClusterTemplates that PG is associated with. Use the ClusterTemplate metadata.name for each entry. This annotation is propagated to
-  each generated root Policy. It enables the O‑Cloud Manager to identify which root policies are associated with the
+  each generated root Policy. It enables the O-Cloud Manager to identify which root policies are associated with the
   ClusterTemplate used by a ProvisioningRequest, determine the expected child policies, and accurately detect when configuration
   is complete - ensuring correct provisioning status reporting during Day-2 policy configuration changes. See the [example](../samples/git-setup/policytemplates/version_4.Y.Z/sno-ran-du/sno-ran-du-pg-v4-Y-Z-v1.yaml).
 

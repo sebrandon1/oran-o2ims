@@ -62,10 +62,12 @@ The typical workflow for deploying and managing clusters with the O-Cloud Manage
 
 - [Troubleshooting](./docs/troubleshooting.md)
 - [Must-Gather](./docs/user-guide/must-gather.md)
+- [Uninstall](./docs/user-guide/uninstall.md)
 
 ### Reference
 
 - [Glossary](./docs/user-guide/glossary.md)
+- [Design proposals](./docs/proposals/README.md) — proposal index and implementation status
 - [Example IBI live ISO server setup](./docs/user-guide/ibi-live-iso-server-example.md) —
   optional, unsupported example using separate server and upload accounts
 
@@ -79,11 +81,29 @@ and pull request guidelines.
 - [Seed-generation tools image](./docs/dev/seed-generation-tools-image.md) — image
   qualification, related image metadata, and digest refresh ownership
 
+### Developer Guides
+
+- [Local environment setup with ACM](./docs/dev/env_acm.md)
+- [Local environment setup with kcli](./docs/dev/env_kcli.md)
+- [Local environment setup with dev-scripts](./docs/dev/env_devscripts.md)
+- [Debugging](./docs/dev/debugging.md)
+- [E2E test overview](./docs/dev/e2e-test-overview.md)
+- [Prometheus metrics](./docs/dev/prometheus-metrics.md)
+- [TLS configuration](./docs/dev/tls-configuration.md)
+- [External dependencies](./docs/dev/external-dependencies.md)
+- [Logging](./docs/dev/logging/README.md) — standards, quick reference, examples,
+  and the migration guide
+
 ## Submodules
 
-This repo uses submodules to pull in konflux scripts from another repo. The `hack/update_deps.sh` script, which is called from various Makefile targets,
-includes a call to `git submodules update` to ensure submodules are downloaded and up to date automatically in the designer workflow.
-If you want to skip running the update command, if you're working on something related to submodules for example, set `SKIP_SUBMODULES_SYNC` to `yes` on the `make` command-line, such as:
+This repo uses submodules to pull in konflux scripts from another repo. The
+`sync-git-submodules` Makefile target runs `git submodule sync --recursive` and
+`git submodule update --init --recursive`; the dependency-update targets depend
+on it, so submodules are downloaded and kept up to date automatically in the
+developer workflow.
+If you want to skip that step — for example, while working on something related
+to the submodules themselves — set `SKIP_SUBMODULE_SYNC` to `yes` on the `make`
+command-line, such as:
 
 ```console
 $ make SKIP_SUBMODULE_SYNC=yes ci-job

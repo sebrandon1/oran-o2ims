@@ -141,7 +141,7 @@ func (r *MyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (result 
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration))

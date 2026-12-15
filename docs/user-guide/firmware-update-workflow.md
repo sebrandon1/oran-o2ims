@@ -48,7 +48,7 @@ the host.
 ## HardwareProfile
 
 A HardwareProfile CR defines the desired firmware and BIOS state for a class of servers.
-All fields are optional — specify only what you need to manage:
+The `spec.bios` object is required; within it, specify only the settings you need to manage:
 
 - **`spec.bios.attributes`** — BIOS settings to apply (e.g., `SriovGlobalEnable`,
   `WorkloadProfile`, `AcPwrRcvryUserDelay`).

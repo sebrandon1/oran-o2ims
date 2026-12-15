@@ -174,19 +174,26 @@ customresourcedefinition.apiextensions.k8s.io "provisioningrequests.clcm.openshi
 namespace "oran-o2ims" deleted
 clusterrole.rbac.authorization.k8s.io "oran-o2ims-alarms-server" deleted
 clusterrole.rbac.authorization.k8s.io "oran-o2ims-alertmanager" deleted
+clusterrole.rbac.authorization.k8s.io "oran-o2ims-alertmanager-client" deleted
+clusterrole.rbac.authorization.k8s.io "oran-o2ims-artifacts-server" deleted
 clusterrole.rbac.authorization.k8s.io "oran-o2ims-cluster-server" deleted
-clusterrole.rbac.authorization.k8s.io "oran-o2ims-deployment-manager-server" deleted
-clusterrole.rbac.authorization.k8s.io "oran-o2ims-subject-access-reviewer" deleted
+clusterrole.rbac.authorization.k8s.io "oran-o2ims-hardwaremanager-server" deleted
 clusterrole.rbac.authorization.k8s.io "oran-o2ims-metrics-reader" deleted
+clusterrole.rbac.authorization.k8s.io "oran-o2ims-provisioning-server" deleted
 clusterrole.rbac.authorization.k8s.io "oran-o2ims-resource-server" deleted
+clusterrole.rbac.authorization.k8s.io "oran-o2ims-subject-access-reviewer" deleted
 clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-alarms-server" deleted
 clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-alarms-server-subject-access-reviewer-binding" deleted
 clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-alertmanager" deleted
+clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-alertmanager-client" deleted
+clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-artifacts-server" deleted
+clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-artifacts-server-subject-access-reviewer-binding" deleted
 clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-cluster-server" deleted
 clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-cluster-server-subject-access-reviewer-binding" deleted
-clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-deployment-manager-server" deleted
-clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-deployment-manager-server-subject-access-reviewer-binding" deleted
-clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-metadata-server-subject-access-reviewer-binding" deleted
+clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-hardwaremanager-server" deleted
+clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-hardwaremanager-server-subject-access-reviewer-binding" deleted
+clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-provisioning-server" deleted
+clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-provisioning-server-subject-access-reviewer-binding" deleted
 clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-resource-server" deleted
 clusterrolebinding.rbac.authorization.k8s.io "oran-o2ims-resource-server-subject-access-reviewer-binding" deleted
 catalogsource.operators.coreos.com "oran-o2ims" deleted
@@ -414,6 +421,6 @@ environment, in which case it can be replaced with `-k`.
    ```console
    MY_CLUSTER=your.domain.com
    curl --cert /path/to/client.crt --key /path/to/client.key --cacert /path/to/ca-bundle.crt -q \
-     https://o2ims.apps.${MY_CLUSTER}/O2ims_infrastructureInventory/v2/api_version \
+     https://o2ims.apps.${MY_CLUSTER}/O2ims_infrastructureInventory/v2/api_versions \
      -H "Authorization: Bearer ${MY_TOKEN}"
    ```

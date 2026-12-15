@@ -22,7 +22,7 @@ func (r *MyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (result 
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration),
@@ -140,7 +140,7 @@ ctx = ctlrutils.LogOperation(ctx, logger, "database_query", "Querying dependenci
 Logger: logger.With("controller", "MyController"),
 
 // ❌ Incorrect - Creates new instance
-Logger: slog.New(logging.NewLoggingContextHandler(slog.LevelInfo)),
+Logger: slog.New(logging.NewContextHandler(slog.NewJSONHandler(os.Stdout, nil), slog.LevelInfo)),
 ```
 
 ## Log Levels
@@ -160,14 +160,14 @@ Logger: slog.New(logging.NewLoggingContextHandler(slog.LevelInfo)),
 // String formatting in messages
 logger.InfoContext(ctx, fmt.Sprintf("Processing %s", name))
 
-// Manual error attribute formatting  
-logger.ErrorContext(ctx, "Failed", slog.String("error", err.Error()))
+// Logging operation failures without the LogError helper
+logger.ErrorContext(ctx, "Failed", slog.Any("error", err))
 
 // Missing context propagation
 logger.InfoContext(context.Background(), "Message")
 
 // Creating new logger instances
-slog.New(logging.NewLoggingContextHandler(slog.LevelInfo))
+slog.New(logging.NewContextHandler(slog.NewJSONHandler(os.Stdout, nil), slog.LevelInfo))
 ```
 
 ### ✅ Do This Instead

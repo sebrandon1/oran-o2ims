@@ -26,7 +26,7 @@ The O-Cloud Manager provides orchestration of the complete lifecycle of cluster 
 
 The operator leverages several key components to achieve this:
 
-- [Metal3 Baremetal Operator](https://github.com/metal3-io/baremetal-operator): Manages the `BaremetalHost`, `HostFirmwareSettings` and `HostFirmwareComponents` CRs, provisioning bare‑metal hosts and applying hardware settings.
+- [Metal3 Baremetal Operator](https://github.com/metal3-io/baremetal-operator): Manages the `BaremetalHost`, `HostFirmwareSettings` and `HostFirmwareComponents` CRs, provisioning bare-metal hosts and applying hardware settings.
 - [SiteConfig Operator](https://github.com/stolostron/siteconfig): Manages the `ClusterInstance` CR, initiating the cluster installation process.
 - [ACM Policy Engine](https://github.com/open-cluster-management-io/governance-policy-propagator): Enforces configuration `Policies` to ensure the installed cluster is properly configured and compliant with operational requirements.
 
@@ -153,7 +153,7 @@ Pending (Validating and preparing resources)
     ```
 
 5. Create the NodeAllocationRequest to start hardware provisioning. The `provisioningStatus.provisioningPhase`transitions to progressing.
-The O‑Cloud hardware manager consumes the CR, selects matching BareMetalHosts using the label selectors from the hwMgmtDefaults and merged hwMgmtParameters, and allocates them to the request. For each selected host, the hardware manager:
+The O-Cloud hardware manager consumes the CR, selects matching BareMetalHosts using the label selectors from the hwMgmtDefaults and merged hwMgmtParameters, and allocates them to the request. For each selected host, the hardware manager:
    - Creates an `AllocatedNode` CR.
    - Applies the hardware settings by creating/updating the relevant Metal3 CRs (HostFirmwareSettings/HostFirmwareComponents).
    - Reports progress through the statuses of both `NodeAllocationRequest` and `AllocatedNode` resources.
@@ -387,7 +387,7 @@ data:
 
 ### Monitoring Provisioning Progress
 
-You can monitor the progress either from the oc CLI or via the O‑Cloud Manager REST APIs.
+You can monitor the progress either from the oc CLI or via the O-Cloud Manager REST APIs.
 
 ### Using the CLI
 
@@ -463,11 +463,12 @@ curl -sk -X POST \
     "nodeClusterName": "sno1",
     "oCloudSiteId": "local-west",
     "hwMgmtParameters": {
-      "nodeGroupData": {
-        "master": {
+      "nodeGroupData": [
+        {
+          "name": "master",
           "hwProfile": "rh-profile-xr8620t-bios-settings"
         }
-      }
+      ]
     },
     "policyTemplateParameters": {
       "sriov-network-pfNames-1": "[\"ens2f0\"]",
@@ -538,11 +539,12 @@ curl -sk -X PUT \
     "nodeClusterName": "sno1",
     "oCloudSiteId": "local-west",
     "hwMgmtParameters": {
-      "nodeGroupData": {
-        "master": {
+      "nodeGroupData": [
+        {
+          "name": "master",
           "hwProfile": "rh-profile-xr8620t-bios-settings"
         }
-      }
+      ]
     },
     "policyTemplateParameters": {
       "sriov-network-pfNames-1": "[\"ens2f0\"]",

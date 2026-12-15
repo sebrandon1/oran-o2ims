@@ -19,7 +19,7 @@ SPDX-License-Identifier: Apache-2.0
   - 4.20: 4.20.18 or newer
   - 4.21: 4.21.9 or newer
 
-### Required operators and add‑ons on the hub
+### Required operators and add-ons on the hub
 
 - Advanced Cluster Management (ACM) v2.15 or newer
   - SiteConfig Operator

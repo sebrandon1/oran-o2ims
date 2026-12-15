@@ -337,7 +337,7 @@ The following diagram illustrates the components internal to the resource server
 * Introduce server specific commands. In this case we need something that can init a new DB and migrate as needed E.g
 
   ```shell
-  oran-o2ims resource-server db-migration -h
+  oran-o2ims resource-server migrate -h
   ```
 
 ## Interactions with other services

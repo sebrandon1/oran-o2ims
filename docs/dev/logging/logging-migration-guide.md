@@ -31,7 +31,7 @@ Ensure your controller receives a properly configured logger:
 Logger: internal.LoggerFromContext(ctx).With("controller", "MyController"),
 
 // ❌ Incorrect - Creates new logger instance  
-Logger: slog.New(logging.NewLoggingContextHandler(slog.LevelInfo)),
+Logger: slog.New(logging.NewContextHandler(slog.NewJSONHandler(os.Stdout, nil), slog.LevelInfo)),
 ```
 
 ### 2. Import Required Packages
@@ -61,7 +61,7 @@ func (r *MyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Re
             return ctrl.Result{}, nil
         }
         r.Logger.ErrorContext(ctx, "Unable to fetch resource",
-            slog.String("error", err.Error()))
+            slog.Any("error", err))
         return ctrl.Result{}, err
     }
     
@@ -83,7 +83,7 @@ func (r *MyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (result 
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration),
@@ -122,14 +122,14 @@ For controllers with multiple processing phases:
 // Validate input
 err := validateInput(object)
 if err != nil {
-    r.Logger.ErrorContext(ctx, "Validation failed", slog.String("error", err.Error()))
+    r.Logger.ErrorContext(ctx, "Validation failed", slog.Any("error", err))
     return ctrl.Result{}, err
 }
 
 // Process resource  
 err = processResource(object)
 if err != nil {
-    r.Logger.ErrorContext(ctx, "Processing failed", slog.String("error", err.Error()))
+    r.Logger.ErrorContext(ctx, "Processing failed", slog.Any("error", err))
     return ctrl.Result{}, err
 }
 ```
@@ -168,7 +168,7 @@ ctlrutils.LogPhaseComplete(ctx, r.Logger, "processing", time.Since(phaseStartTim
 r.Logger.InfoContext(ctx, fmt.Sprintf("Processing cluster %s", clusterName))
 r.Logger.ErrorContext(ctx, "Failed to create resource",
     slog.String("name", resourceName),
-    slog.String("error", err.Error()))
+    slog.Any("error", err))
 ```
 
 **After:**
@@ -219,7 +219,7 @@ func (r *SimpleReconciler) Reconcile(ctx context.Context, req ctrl.Request) (res
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration))
@@ -261,7 +261,7 @@ func (r *ComplexReconciler) Reconcile(ctx context.Context, req ctrl.Request) (re
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration),
@@ -383,7 +383,7 @@ for attempt := 1; attempt <= maxRetries; attempt++ {
     }
     
     r.Logger.WarnContext(ctx, "Operation failed, retrying",
-        slog.String("error", err.Error()),
+        slog.Any("error", err),
         slog.Int("nextAttempt", attempt+1))
     
     time.Sleep(time.Duration(attempt) * time.Second)
@@ -461,11 +461,8 @@ func TestReconcileWithLogging(t *testing.T) {
 Run your controller with debug logging to verify output:
 
 ```bash
-# Set debug level
-export LOG_LEVEL=debug
-
-# Run controller
-go run ./cmd/controller-manager
+# Run controller with debug logging
+go run . start controller-manager --log-level debug
 
 # Check log output format
 kubectl logs -f deployment/my-controller | jq .

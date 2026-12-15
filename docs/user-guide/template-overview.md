@@ -34,7 +34,7 @@ hardware resources and configuration defaults that are managed in the GitOps rep
 
 ## ClusterTemplate CR
 
-A namespace-scoped CR that defines the resources and input parameters required for cluster provisioning. It is delivered via GitOps and reconciled by the O‑Cloud Manager.
+A namespace-scoped CR that defines the resources and input parameters required for cluster provisioning. It is delivered via GitOps and reconciled by the O-Cloud Manager.
 
 The [CRD](../../config/crd/bases/clcm.openshift.io_clustertemplates.yaml)'s `spec` fields include:
 
@@ -52,7 +52,7 @@ The [CRD](../../config/crd/bases/clcm.openshift.io_clustertemplates.yaml)'s `spe
 - characteristics(FFS): A list of key-value pairs describing characteristics associated with the template.
 
 The ClusterTemplate references defaults stored in Git (for example, installation and policy defaults) and, through its `templateParameterSchema`, specifies the inputs that the SMO can supply in the ProvisioningRequest.
-At provisioning time, the O‑Cloud Manager validates the SMO‑supplied values against the schema and merges them with the template’s defaults to render the concrete artifacts used to install and configure the cluster.
+At provisioning time, the O-Cloud Manager validates the SMO-supplied values against the schema and merges them with the template’s defaults to render the concrete artifacts used to install and configure the cluster.
 When both the ProvisioningRequest and the ClusterTemplate defaults provide the same field, the ProvisioningRequest value takes precedence, with one exception: `extraLabels` and `extraAnnotations` provided in the ProvisioningRequest's `clusterInstanceParameters` cannot override those already
 set in the `clusterInstanceDefaults` ConfigMap. Only new `extraLabels` and `extraAnnotations` that do not exist in the defaults can be appended through the ProvisioningRequest.
 
@@ -340,7 +340,7 @@ See [Cluster Upgrade](./upgrade.md) for the full upgrade workflows.
 
 ### Hardware resources
 
-The template references hardware artifacts that the O‑Cloud hardware manager uses to allocate and prepare bare‑metal nodes.
+The template references hardware artifacts that the O-Cloud hardware manager uses to allocate and prepare bare-metal nodes.
 
 > [!NOTE]
 > Hardware provisioning is always required. The ClusterTemplate must provide
@@ -350,8 +350,8 @@ The template references hardware artifacts that the O‑Cloud hardware manager u
 #### HardwareProfile
 
 HardwareProfile describes the desired hardware state for a class of servers, such as BIOS settings
-and target firmware levels. It is applied by the hardware manager during Day‑0 (initial provision)
-and can also be used for Day‑2 updates. HardwareProfile is optional — nodes can be provisioned without one.
+and target firmware levels. It is applied by the hardware manager during Day-0 (initial provision)
+and can also be used for Day-2 updates. HardwareProfile is optional — nodes can be provisioned without one.
 Example profiles are provided under [hardwareprofiles](../samples/git-setup/clustertemplates/hardwareprofiles/).
 
 #### hwMgmtDefaults
@@ -810,7 +810,7 @@ status:
 
 ## Viewing ClusterTemplates
 
-You can view ClusterTemplates either from the oc CLI or via the O‑Cloud Manager REST APIs.
+You can view ClusterTemplates either from the oc CLI or via the O-Cloud Manager REST APIs.
 
 ### Using the CLI
 

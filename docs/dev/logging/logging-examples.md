@@ -37,7 +37,7 @@ func (r *ConfigMapReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration),
@@ -98,7 +98,7 @@ func (r *ClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (re
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration),
@@ -234,7 +234,7 @@ func (r *NodeAllocationRequestReconciler) Reconcile(ctx context.Context, req ctr
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration),
@@ -369,7 +369,7 @@ func (r *MyReconciler) handleErrors(ctx context.Context, object *MyResource) err
             }
             
             r.Logger.WarnContext(attemptCtx, "External service call failed, retrying",
-                slog.String("error", err.Error()),
+                slog.Any("error", err),
                 slog.Duration("retryDelay", time.Duration(attempt)*time.Second))
             
             time.Sleep(time.Duration(attempt) * time.Second)
@@ -658,7 +658,7 @@ func (r *MigratingReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration))
@@ -707,7 +707,7 @@ func (r *ModernReconciler) Reconcile(ctx context.Context, req ctrl.Request) (res
         if err != nil {
             r.Logger.ErrorContext(ctx, "Reconciliation failed",
                 slog.Duration("duration", duration),
-                slog.String("error", err.Error()))
+                slog.Any("error", err))
         } else {
             r.Logger.InfoContext(ctx, "Reconciliation completed",
                 slog.Duration("duration", duration))

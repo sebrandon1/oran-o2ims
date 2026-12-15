@@ -156,7 +156,7 @@ spec:
 | Field | Required | Description |
 |-------|----------|-------------|
 | `metadata.name` | Yes | Used as `globalLocationId` in API responses. Must be unique. |
-| `description` | No | Detailed description |
+| `description` | Yes | Detailed description |
 | `coordinate` | One of three | GeoJSON-compatible coordinates |
 | `civicAddress` | One of three | RFC 4776 civic address elements |
 | `address` | One of three | Human-readable address string |
@@ -196,7 +196,7 @@ spec:
 |-------|----------|-------------|
 | `metadata.name` | Yes | Used for references from ResourcePool CRs. Must be unique. |
 | `globalLocationName` | Yes | **Must match** an existing Location's `metadata.name` |
-| `description` | No | Detailed description |
+| `description` | Yes | Detailed description |
 | `extensions` | No | Custom key-value metadata |
 
 Apply the OCloudSite CR:
@@ -233,7 +233,7 @@ spec:
 |-------|----------|-------------|
 | `metadata.name` | Yes | Used for BMH label matching. Must be unique. |
 | `oCloudSiteName` | Yes | **Must match** an existing OCloudSite's `metadata.name` |
-| `description` | No | Detailed description |
+| `description` | Yes | Detailed description |
 | `extensions` | No | Custom key-value metadata |
 
 Apply the ResourcePool CR:

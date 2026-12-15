@@ -19,7 +19,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Overview
 
-This guide provides instructions for Day‑2 configuration change use cases, to be applied after cluster provisioning. For guidance on provisioning a cluster, refer to [Cluster Provisioning and Configuration](./cluster-provisioning.md#cluster-provisioning-and-configuration).
+This guide provides instructions for Day-2 configuration change use cases, to be applied after cluster provisioning. For guidance on provisioning a cluster, refer to [Cluster Provisioning and Configuration](./cluster-provisioning.md#cluster-provisioning-and-configuration).
 
 ## Use Cases
 
@@ -33,10 +33,11 @@ When a configuration operation times out or fails, the system supports retry thr
 
 * **Configuration timeouts/failures**: Can be retried by updating the ProvisioningRequest spec
 * **Provisioning timeouts/failures**: Cannot be retried; the ProvisioningRequest must be deleted and recreated
-* **Retry mechanism**: Uses `ConfigTransactionId` (set to ProvisioningRequest generation) to track
-  configuration changes. When the ProvisioningRequest spec changes, the generation increments, creating
-  a new `ConfigTransactionId`. The system compares this with `ObservedConfigTransactionId` to detect
-  spec changes and trigger new configuration attempts.
+* **Retry mechanism**: Uses `ConfigTransactionId` on the NodeAllocationRequest to track
+  configuration changes. It is initialized from the ProvisioningRequest generation when the
+  NodeAllocationRequest is created, and incremented from its previous value on each subsequent
+  update. The system compares it with `ObservedConfigTransactionId` to detect spec changes and
+  trigger new configuration attempts.
 * **Terminal state override**: The system allows clearing terminal states (timeout/failed) when the ProvisioningRequest is in pending state due to spec changes, **except for hardware provisioning timeouts/failures which require deleting and recreating the ProvisioningRequest**.
 
 #### Troubleshooting Configuration Timeouts
